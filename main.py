@@ -1,20 +1,12 @@
 import os
-
-for name in os.listdir("/input"):
-    lines = open("/input/" + name)
-    next(lines)
-    out = []
-    for line in lines:
-        r, c = map(int, line.split())
-        w = c + 1
-        grid = "".join(next(lines) for _ in range(r))
-        cells = {i for i, x in enumerate(grid) if x in ".E"}
-        queue = {grid.find("S")}
-        end = grid.find("E")
-        step = 0
-        while queue and end in cells:
-            queue = {p + d for p in queue for d in (1, -1, w, -w)} & cells
-            cells -= queue
-            step += 1
-        out.append(str(step if queue else -1))
-    open("/output/" + name[:-2] + "out", "w").write("\n".join(out) + "\n")
+file, = os.listdir('/input')
+for line in open('/input/' + file).read().split(' ')[1:]:
+        d = int(line.split()[0]) + 1
+        dist = [-(line in '.S') for line in line + d * '\n']
+        queue = [line.find('E')]
+        for node in queue:
+            for nxt in node + d, node - d, node - 1, node + 1:
+                if dist[nxt] == -1:
+                    dist[nxt] = dist[node] + 1
+                    queue.append(nxt)
+        print(dist[line.find('S')], file=open('/output/' + file[:-2] + 'out', 'a'))
